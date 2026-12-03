@@ -28,3 +28,59 @@ button{border:0;background:var(--blue);color:white;padding:14px;border-radius:9p
 @media(max-width:650px){.section-heading{align-items:flex-start;flex-direction:column}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.data-table{min-width:760px}}
 
 .subsection-title{margin:30px 0 16px;padding-top:22px;border-top:1px solid var(--line);font-size:17px}.field select{width:100%;padding:12px 13px;border:1px solid #d9e0ea;border-radius:9px;font-size:14px;background:white}.form-grid+.subsection-title{margin-top:28px}
+
+
+/* Menú desplegable para celulares */
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.mobile-menu-button {
+    display: none;
+}
+
+@media (max-width: 620px) {
+    .mobile-menu-button {
+        display: inline-block;
+        margin: 0;
+        padding: 10px 13px;
+        font-size: 13px;
+        border-radius: 8px;
+    }
+
+    .app-shell {
+        position: relative;
+        grid-template-columns: 1fr;
+    }
+
+    .app-shell .sidebar {
+        display: none;
+    }
+
+    .app-shell.menu-open .sidebar {
+        display: flex;
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 260px;
+        z-index: 1000;
+        overflow-y: auto;
+        box-shadow: 5px 0 25px #0003;
+    }
+
+    .dashboard {
+        min-width: 0;
+        padding: 20px;
+    }
+
+    .topbar {
+        gap: 10px;
+    }
+
+    .topbar h1 {
+        font-size: 20px;
+    }
+}

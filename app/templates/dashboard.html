@@ -1,8 +1,9 @@
+
 {% extends "base.html" %}
 {% block title %}Panel principal | FINANZAPP{% endblock %}
 {% block content %}
-<div class="app-shell">
-    <aside class="sidebar">
+<div class="app-shell" id="appShell">
+    <aside class="sidebar" id="mainSidebar">
         <div class="sidebar-brand"><span class="brand-mark small">F</span> FINANZAPP</div>
         <p class="nav-label">MENÚ PRINCIPAL</p>
         <a class="nav-link active" href="{{ url_for('main.dashboard') }}">▦ &nbsp; Resumen</a>
@@ -11,24 +12,51 @@
         <a class="nav-link" href="#">▣ &nbsp; Productos</a>
         <a class="nav-link" href="#">＋ &nbsp; Compras al crédito</a>
         <a class="nav-link" href="#">▥ &nbsp; Reportes y pagos</a>
-        <div class="sidebar-bottom"><a class="nav-link" href="{{ url_for('auth.logout') }}">↪ &nbsp; Cerrar sesión</a></div>
+        <div class="sidebar-bottom">
+            <a class="nav-link" href="{{ url_for('auth.logout') }}">↪ &nbsp; Cerrar sesión</a>
+        </div>
     </aside>
+
     <main class="dashboard">
         <header class="topbar">
-            <div><p class="eyebrow">PANEL DE CONTROL</p><h1>Resumen general</h1></div>
+            <div class="header-left">
+                <button type="button" class="mobile-menu-button"
+                        onclick="toggleMenu()">☰ Menú</button>
+                <div>
+                    <p class="eyebrow">PANEL DE CONTROL</p>
+                    <h1>Resumen general</h1>
+                </div>
+            </div>
             <div class="user-chip">● &nbsp; {{ session.get('username') }}</div>
         </header>
+
         <section class="welcome">
-            <div><p class="eyebrow light">FINANZAPP</p><h2>Bienvenido al sistema</h2><p>Administra tus establecimientos y mantén el control de sus créditos.</p></div>
+            <div>
+                <p class="eyebrow light">FINANZAPP</p>
+                <h2>Bienvenido al sistema</h2>
+                <p>Administra tus establecimientos y mantén el control de sus créditos.</p>
+            </div>
             <div class="welcome-symbol">ₛ/.</div>
         </section>
+
         <section class="stat-grid">
             <article class="stat-card"><span>Tiendas registradas</span><strong>{{ store_count }}</strong><small>Establecimientos activos</small></article>
             <article class="stat-card"><span>Clientes registrados</span><strong>{{ customer_count }}</strong><small>Clientes activos</small></article>
             <article class="stat-card"><span>Créditos pendientes</span><strong>—</strong><small>Próximamente</small></article>
             <article class="stat-card"><span>Pagos registrados</span><strong>—</strong><small>Próximamente</small></article>
         </section>
-        <section class="panel"><h3>Gestión de establecimientos</h3><p>Ya puedes registrar, consultar, editar y dar de baja tiendas desde el menú lateral.</p><a class="primary-link" href="{{ url_for('main.stores') }}">Ir a tiendas</a></section>
+
+        <section class="panel">
+            <h3>Gestión de establecimientos</h3>
+            <p>Ya puedes registrar, consultar, editar y dar de baja tiendas desde el menú lateral.</p>
+            <a class="primary-link" href="{{ url_for('main.stores') }}">Ir a tiendas</a>
+        </section>
     </main>
 </div>
+
+<script>
+function toggleMenu() {
+    document.getElementById("appShell").classList.toggle("menu-open");
+}
+</script>
 {% endblock %}
