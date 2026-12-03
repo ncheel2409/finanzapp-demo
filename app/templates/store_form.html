@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar' if store else 'Registrar' }} tienda | FINANZAPP{% endblock %}
+{% block content %}
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="sidebar-brand"><span class="brand-mark small">F</span> FINANZAPP</div>
+        <p class="nav-label">MENÚ PRINCIPAL</p>
+        <a class="nav-link" href="{{ url_for('main.dashboard') }}">▦ &nbsp; Resumen</a>
+        <a class="nav-link active" href="{{ url_for('main.stores') }}">▤ &nbsp; Tiendas</a>
+        <div class="sidebar-bottom"><a class="nav-link" href="{{ url_for('auth.logout') }}">↪ &nbsp; Cerrar sesión</a></div>
+    </aside>
+    <main class="dashboard">
+        <header class="topbar"><div><p class="eyebrow">ADMINISTRACIÓN</p><h1>{{ 'Editar tienda' if store else 'Registrar tienda' }}</h1></div><div class="user-chip">● &nbsp; {{ session.get('username') }}</div></header>
+        {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+        <section class="panel form-panel">
+            <h3>Datos del establecimiento</h3><p>Completa la información del negocio. Los campos con * son obligatorios.</p>
+            <form method="POST" class="store-form">
+                <div class="form-grid">
+                    <div class="field full"><label for="business_name">Nombre del negocio *</label><input id="business_name" name="business_name" required maxlength="140" value="{{ store.business_name if store else '' }}" placeholder="Ej. Bodega San Martín"></div>
+                    <div class="field"><label for="business_type">Tipo de negocio *</label><select id="business_type" name="business_type" required><option value="">Selecciona una opción</option>{% for kind in ['Bodega','Frutería','Carnicería','Pollería','Pescadería','Panadería','Bazaar','Licorería','Peluquería','Spa','Otro'] %}<option value="{{ kind }}" {% if store and store.business_type == kind %}selected{% endif %}>{{ kind }}</option>{% endfor %}</select></div>
+                    <div class="field"><label for="tax_id">RUC / documento</label><input id="tax_id" name="tax_id" maxlength="20" value="{{ store.tax_id if store and store.tax_id else '' }}" placeholder="Número de identificación"></div>
+                    <div class="field full"><label for="address">Dirección</label><input id="address" name="address" maxlength="220" value="{{ store.address if store and store.address else '' }}" placeholder="Dirección del establecimiento"></div>
+                    <div class="field"><label for="phone">Teléfono</label><input id="phone" name="phone" maxlength="30" value="{{ store.phone if store and store.phone else '' }}" placeholder="999 999 999"></div>
+                    <div class="field"><label for="email">Correo electrónico</label><input id="email" name="email" type="email" maxlength="120" value="{{ store.email if store and store.email else '' }}" placeholder="negocio@correo.com"></div>
+                </div>
+                <div class="form-actions"><a class="secondary-link" href="{{ url_for('main.stores') }}">Cancelar</a><button type="submit">{{ 'Guardar cambios' if store else 'Registrar tienda' }}</button></div>
+            </form>
+        </section>
+    </main>
+</div>
+{% endblock %}

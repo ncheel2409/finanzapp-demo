@@ -1,0 +1,188 @@
+
+{% extends "base.html" %}
+{% block title %}Detalle de compra | FINANZAPP{% endblock %}
+{% block content %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><span class="brand-mark small">F</span> FINANZAPP</div>
+    <p class="nav-label">MENÚ PRINCIPAL</p>
+    <a class="nav-link" href="{{ url_for('main.dashboard') }}">▦ &nbsp; Resumen</a>
+    <a class="nav-link" href="{{ url_for('main.stores') }}">▤ &nbsp; Tiendas</a>
+    <a class="nav-link" href="{{ url_for('main.customers') }}">♙ &nbsp; Clientes</a>
+    <a class="nav-link" href="{{ url_for('main.products') }}">▣ &nbsp; Productos</a>
+    <a class="nav-link active" href="{{ url_for('main.credit_purchases') }}">＋ &nbsp; Compras al crédito</a>
+    <a class="nav-link" href="#">▥ &nbsp; Reportes y pagos</a>
+    <div class="sidebar-bottom">
+      <a class="nav-link" href="{{ url_for('auth.logout') }}">↪ &nbsp; Cerrar sesión</a>
+    </div>
+  </aside>
+
+  <main class="dashboard">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">GESTIÓN FINANCIERA</p>
+        <h1>Detalle de compra #{{ purchase.id }}</h1>
+      </div>
+      <div class="user-chip">● &nbsp; {{ session.get('username') }}</div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <h3>Resumen financiero</h3>
+          <p>Información del financiamiento y cronograma de pagos.</p>
+        </div>
+        <a class="primary-link" href="{{ url_for('main.credit_purchases') }}">← Volver</a>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span>Capital financiado</span>
+          <h2>{{ purchase.currency }} {{ "%.2f"|format(purchase.principal_amount|float) }}</h2>
+        </div>
+        <div class="stat-card">
+          <span>Interés compensatorio</span>
+          <h2>{{ purchase.currency }} {{ "%.2f"|format(total_interest|float) }}</h2>
+        </div>
+        <div class="stat-card">
+          <span>Interés moratorio</span>
+          <h2>{{ purchase.currency }} {{ "%.2f"|format(total_late_interest|float) }}</h2>
+        </div>
+        <div class="stat-card">
+          <span>Total por pagar</span>
+          <h2>{{ purchase.currency }} {{ "%.2f"|format(total_due|float) }}</h2>
+        </div>
+        <div class="stat-card">
+          <span>Total pagado</span>
+          <h2>{{ purchase.currency }} {{ "%.2f"|format(total_paid|float) }}</h2>
+        </div>
+        <div class="stat-card">
+          <span>Saldo pendiente</span>
+          <h2>{{ purchase.currency }} {{ "%.2f"|format(balance|float) }}</h2>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>Datos de la compra</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <tbody>
+            <tr><th>Número de compra</th><td>#{{ purchase.id }}</td></tr>
+            <tr><th>Fecha de compra</th><td>{{ purchase.purchase_date.strftime('%d/%m/%Y') }}</td></tr>
+            <tr>
+              <th>Modalidad</th>
+              <td>
+                {% if purchase.credit_mode == 'month_end' %}
+                  Pago a fin de mes
+                {% else %}
+                  Pago en cuotas
+                {% endif %}
+              </td>
+            </tr>
+            <tr><th>Número de cuotas</th><td>{{ purchase.installment_count }}</td></tr>
+            <tr><th>Estado</th><td>{{ purchase.status }}</td></tr>
+            <tr><th>Observaciones</th><td>{{ purchase.notes or 'Sin observaciones' }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>Productos comprados</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Cantidad</th>
+              <th>Precio unitario</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in purchase.items %}
+            <tr>
+              <td>{{ item.description }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>{{ purchase.currency }} {{ "%.2f"|format(item.unit_price|float) }}</td>
+              <td>{{ purchase.currency }} {{ "%.2f"|format(item.line_total|float) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>Cronograma de pagos</h3>
+      <p>Detalle del capital, intereses y vencimientos de cada cuota.</p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Cuota</th>
+              <th>Vencimiento</th>
+              <th>Capital</th>
+              <th>Interés compensatorio</th>
+              <th>Interés moratorio</th>
+              <th>Total</th>
+              <th>Estado</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for installment in installments %}
+            <tr>
+              <td>{{ installment.installment_number }}</td>
+              <td>{{ installment.due_date.strftime('%d/%m/%Y') }}</td>
+              <td>{{ purchase.currency }} {{ "%.2f"|format(installment.principal_amount|float) }}</td>
+              <td>{{ purchase.currency }} {{ "%.2f"|format(installment.compensatory_interest|float) }}</td>
+              <td>{{ purchase.currency }} {{ "%.2f"|format(installment.late_interest|float) }}</td>
+              <td><strong>{{ purchase.currency }} {{ "%.2f"|format(installment.total_due|float) }}</strong></td>
+              <td>
+                {% if installment.status == 'pending' %}
+                  Pendiente
+                {% elif installment.status == 'paid' %}
+                  Pagada
+                {% elif installment.status == 'overdue' %}
+                  Vencida
+                {% else %}
+                  {{ installment.status }}
+                {% endif %}
+              </td>
+              <td>
+                {% if installment.status != 'paid' %}
+                <form method="POST"
+                      action="{{ url_for('main.register_payment', purchase_id=purchase.id, installment_id=installment.id) }}"
+                      onsubmit="return confirm('¿Confirmas el pago completo de esta cuota?');">
+                  <input type="hidden" name="reference" value="Pago de cuota {{ installment.installment_number }}">
+                  <button type="submit" class="primary-link">
+                    Registrar pago
+                  </button>
+                </form>
+                {% else %}
+                  <span style="color:green;font-weight:bold;">Pagada</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="8" style="text-align:center;">
+                Esta compra todavía no tiene cuotas registradas.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+{% endblock %}

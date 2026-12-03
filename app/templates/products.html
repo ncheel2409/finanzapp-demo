@@ -1,0 +1,99 @@
+
+{% extends "base.html" %}
+{% block title %}Productos | FINANZAPP{% endblock %}
+{% block content %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><span class="brand-mark small">F</span> FINANZAPP</div>
+    <p class="nav-label">MENÚ PRINCIPAL</p>
+    <a class="nav-link" href="{{ url_for('main.dashboard') }}">▦ &nbsp; Resumen</a>
+    <a class="nav-link" href="{{ url_for('main.stores') }}">▤ &nbsp; Tiendas</a>
+    <a class="nav-link" href="{{ url_for('main.customers') }}">♙ &nbsp; Clientes</a>
+    <a class="nav-link active" href="{{ url_for('main.products') }}">▣ &nbsp; Productos</a>
+    <a class="nav-link" href="{{ url_for('main.credit_purchases') }}">＋ &nbsp; Compras al crédito</a>
+    <a class="nav-link" href="#">▥ &nbsp; Reportes y pagos</a>
+    <div class="sidebar-bottom">
+      <a class="nav-link" href="{{ url_for('auth.logout') }}">↪ &nbsp; Cerrar sesión</a>
+    </div>
+  </aside>
+
+  <main class="dashboard">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">ADMINISTRACIÓN</p>
+        <h1>Productos</h1>
+      </div>
+      <div class="user-chip">● &nbsp; {{ session.get('username') }}</div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <h3>Catálogo de productos</h3>
+          <p>Administra los productos de tu establecimiento.</p>
+        </div>
+        <a class="primary-link" href="{{ url_for('main.product_new') }}">
+          + Registrar producto
+        </a>
+      </div>
+
+      {% if products %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Tienda</th>
+              <th>Unidad</th>
+              <th>Precio contado</th>
+              <th>Precio crédito</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for product in products %}
+            <tr>
+              <td>
+                <strong>{{ product.name }}</strong>
+                <small>{{ product.brand or 'Sin marca' }}</small>
+              </td>
+              <td>{{ product.store.business_name }}</td>
+              <td>{{ product.unit }}</td>
+              <td>S/ {{ '%.2f'|format(product.cash_price) }}</td>
+              <td>S/ {{ '%.2f'|format(product.credit_price) }}</td>
+              <td>
+                <span class="status-pill">
+                  {{ 'Activo' if product.status == 'active' else 'Inactivo' }}
+                </span>
+              </td>
+              <td>
+                <a href="{{ url_for('main.product_detail', product_id=product.id) }}">Ver detalles</a>
+                |
+                <a href="{{ url_for('main.product_edit', product_id=product.id) }}">Editar</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">▣</div>
+        <h3>Aún no hay productos registrados</h3>
+        <p>Registra el primer producto para comenzar a utilizar el catálogo.</p>
+        <a class="primary-link" href="{{ url_for('main.product_new') }}">
+          Registrar primer producto
+        </a>
+      </div>
+      {% endif %}
+    </section>
+  </main>
+</div>
+{% endblock %}

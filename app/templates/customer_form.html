@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Registrar cliente | FINANZAPP{% endblock %}
+{% block content %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><span class="brand-mark small">F</span> FINANZAPP</div><p class="nav-label">MENÚ PRINCIPAL</p>
+    <a class="nav-link" href="{{ url_for('main.dashboard') }}">▦ &nbsp; Resumen</a><a class="nav-link" href="{{ url_for('main.stores') }}">▤ &nbsp; Tiendas</a><a class="nav-link active" href="{{ url_for('main.customers') }}">♙ &nbsp; Clientes</a>
+    <a class="nav-link" href="#">▣ &nbsp; Productos</a><a class="nav-link" href="#">＋ &nbsp; Compras al crédito</a><a class="nav-link" href="#">▥ &nbsp; Reportes y pagos</a>
+    <div class="sidebar-bottom"><a class="nav-link" href="{{ url_for('auth.logout') }}">↪ &nbsp; Cerrar sesión</a></div>
+  </aside>
+  <main class="dashboard">
+    <header class="topbar"><div><p class="eyebrow">ADMINISTRACIÓN</p><h1>Registrar cliente</h1></div><div class="user-chip">● &nbsp; {{ session.get('username') }}</div></header>
+    {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+    {% if not stores %}<section class="panel"><h3>No hay tiendas activas</h3><p>Primero registra una tienda activa para poder asociarle clientes.</p><a class="primary-link" href="{{ url_for('main.stores') }}">Ir a tiendas</a></section>
+    {% else %}
+    <section class="panel form-panel"><h3>Datos personales</h3><p>Completa los datos del cliente y las condiciones del crédito pactado.</p>
+      <form method="POST" class="store-form">
+        <div class="form-grid">
+          {% if session.get('role') == 'superadmin' %}<div class="field full"><label for="store_id">Tienda *</label><select id="store_id" name="store_id" required><option value="">Selecciona una tienda</option>{% for store in stores %}<option value="{{ store.id }}" {% if form.get('store_id') == store.id|string %}selected{% endif %}>{{ store.business_name }}</option>{% endfor %}</select></div>{% endif %}
+          <div class="field"><label for="document_type">Tipo de documento *</label><select id="document_type" name="document_type"><option>DNI</option><option>CE</option><option>Pasaporte</option></select></div>
+          <div class="field"><label for="document_number">Número de documento *</label><input id="document_number" name="document_number" required maxlength="20" value="{{ form.get('document_number','') }}" placeholder="Ej. 12345678"></div>
+          <div class="field"><label for="first_name">Nombres *</label><input id="first_name" name="first_name" required maxlength="80" value="{{ form.get('first_name','') }}"></div>
+          <div class="field"><label for="last_name">Apellidos *</label><input id="last_name" name="last_name" required maxlength="80" value="{{ form.get('last_name','') }}"></div>
+          <div class="field"><label for="phone">Teléfono</label><input id="phone" name="phone" maxlength="30" value="{{ form.get('phone','') }}"></div>
+          <div class="field"><label for="email">Correo electrónico</label><input id="email" name="email" type="email" maxlength="120" value="{{ form.get('email','') }}"></div>
+          <div class="field full"><label for="address">Dirección</label><input id="address" name="address" maxlength="220" value="{{ form.get('address','') }}"></div>
+        </div>
+        <h3 class="subsection-title">Condiciones del crédito</h3>
+        <div class="form-grid">
+          <div class="field"><label for="currency">Moneda *</label><select id="currency" name="currency"><option value="PEN">Soles (PEN)</option><option value="USD">Dólares (USD)</option></select></div>
+          <div class="field"><label for="credit_limit">Límite máximo de crédito *</label><input id="credit_limit" name="credit_limit" type="number" min="0.01" step="0.01" required placeholder="Ej. 1000.00"></div>
+          <div class="field"><label for="interest_type">Tipo de tasa compensatoria *</label><select id="interest_type" name="interest_type"><option value="effective">Efectiva</option><option value="nominal">Nominal</option></select></div>
+          <div class="field"><label for="compensatory_rate">Tasa compensatoria (%) *</label><input id="compensatory_rate" name="compensatory_rate" type="number" min="0" step="0.0000001" required placeholder="Ej. 24"></div>
+          <div class="field"><label for="compensatory_period">Período de tasa compensatoria *</label><select id="compensatory_period" name="compensatory_period"><option value="annual">Anual</option><option value="monthly">Mensual</option><option value="daily">Diaria</option></select></div>
+          <div class="field"><label for="late_interest_type">Tipo de tasa moratoria *</label><select id="late_interest_type" name="late_interest_type"><option value="effective">Efectiva</option><option value="nominal">Nominal</option></select></div>
+          <div class="field"><label for="late_rate">Tasa moratoria (%) *</label><input id="late_rate" name="late_rate" type="number" min="0" step="0.0000001" required placeholder="Ej. 36"></div>
+          <div class="field"><label for="late_period">Período de tasa moratoria *</label><select id="late_period" name="late_period"><option value="annual">Anual</option><option value="monthly">Mensual</option><option value="daily">Diaria</option></select></div>
+          <div class="field"><label for="max_installment_months">Máximo de meses de financiamiento *</label><input id="max_installment_months" name="max_installment_months" type="number" min="1" max="36" value="3" required></div>
+          <div class="field"><label for="cutoff_day">Día de corte (1–30) *</label><input id="cutoff_day" name="cutoff_day" type="number" min="1" max="30" value="20" required></div>
+          <div class="field"><label for="payment_day">Día de pago (1–30) *</label><input id="payment_day" name="payment_day" type="number" min="1" max="30" value="26" required></div>
+        </div>
+        <div class="form-actions"><a class="secondary-link" href="{{ url_for('main.customers') }}">Cancelar</a><button type="submit">Guardar cliente</button></div>
+      </form>
+    </section>{% endif %}
+  </main>
+</div>
+{% endblock %}

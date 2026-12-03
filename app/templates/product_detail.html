@@ -1,0 +1,103 @@
+
+{% extends "base.html" %}
+{% block title %}Detalle del producto | FINANZAPP{% endblock %}
+
+{% block content %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><span class="brand-mark small">F</span> FINANZAPP</div>
+    <p class="nav-label">MENÚ PRINCIPAL</p>
+    <a class="nav-link" href="{{ url_for('main.dashboard') }}">▦ &nbsp; Resumen</a>
+    <a class="nav-link" href="{{ url_for('main.stores') }}">▤ &nbsp; Tiendas</a>
+    <a class="nav-link" href="{{ url_for('main.customers') }}">♙ &nbsp; Clientes</a>
+    <a class="nav-link active" href="{{ url_for('main.products') }}">▣ &nbsp; Productos</a>
+    <a class="nav-link" href="#">＋ &nbsp; Compras al crédito</a>
+    <a class="nav-link" href="#">▥ &nbsp; Reportes y pagos</a>
+    <div class="sidebar-bottom">
+      <a class="nav-link" href="{{ url_for('auth.logout') }}">↪ &nbsp; Cerrar sesión</a>
+    </div>
+  </aside>
+
+  <main class="dashboard">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">ADMINISTRACIÓN</p>
+        <h1>Detalle del producto</h1>
+      </div>
+      <div class="user-chip">● &nbsp; {{ session.get('username') }}</div>
+    </header>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <h3>{{ product.name }}</h3>
+          <p>Información completa del producto registrado.</p>
+        </div>
+        <a class="primary-link"
+          href="{{ url_for('main.product_edit', product_id=product.id) }}">
+          Editar producto
+        </a>
+      </div>
+
+      <div class="detail-grid">
+        <p><strong>Tienda:</strong> {{ product.store.business_name }}</p>
+        <p><strong>Marca:</strong> {{ product.brand or 'No especificada' }}</p>
+        <p><strong>Proveedor:</strong> {{ product.supplier or 'No especificado' }}</p>
+        <p><strong>Unidad:</strong> {{ product.unit }}</p>
+        <p><strong>Precio al contado:</strong> S/ {{ '%.2f'|format(product.cash_price) }}</p>
+        <p><strong>Precio al crédito:</strong> S/ {{ '%.2f'|format(product.credit_price) }}</p>
+        <p><strong>Estado:</strong> {{ 'Activo' if product.status == 'active' else 'Inactivo' }}</p>
+        <p><strong>Descripción:</strong> {{ product.description or 'Sin descripción' }}</p>
+      </div>
+
+      {% if product.image_url %}
+      <div class="form-group">
+        <label>Imagen del producto</label>
+        <img src="{{ product.image_url }}" alt="{{ product.name }}"
+          style="max-width:220px;max-height:220px;object-fit:contain;">
+      </div>
+      {% endif %}
+
+      <hr>
+
+      <h3>Historial de movimientos</h3>
+      {% if logs %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Acción</th>
+              <th>Detalle</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for log in logs %}
+            <tr>
+              <td>{{ log.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+              <td>{{ log.action }}</td>
+              <td>{{ log.details }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p>Aún no hay movimientos registrados.</p>
+      {% endif %}
+
+      <div class="form-actions">
+        <a class="secondary-link" href="{{ url_for('main.products') }}">Volver al catálogo</a>
+
+        {% if product.status == 'active' %}
+        <form method="POST"
+          action="{{ url_for('main.product_deactivate', product_id=product.id) }}"
+          onsubmit="return confirm('¿Deseas dar de baja este producto?');">
+          <button type="submit" class="text-button danger">Dar de baja</button>
+        </form>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+</div>
+{% endblock %}

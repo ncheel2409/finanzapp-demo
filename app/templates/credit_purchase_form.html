@@ -1,0 +1,282 @@
+
+{% extends "base.html" %}
+{% block title %}Registrar compra | FINANZAPP{% endblock %}
+{% block content %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><span class="brand-mark small">F</span> FINANZAPP</div>
+    <p class="nav-label">MENÚ PRINCIPAL</p>
+    <a class="nav-link" href="{{ url_for('main.dashboard') }}">▦ &nbsp; Resumen</a>
+    <a class="nav-link" href="{{ url_for('main.stores') }}">▤ &nbsp; Tiendas</a>
+    <a class="nav-link" href="{{ url_for('main.customers') }}">♙ &nbsp; Clientes</a>
+    <a class="nav-link" href="{{ url_for('main.products') }}">▣ &nbsp; Productos</a>
+    <a class="nav-link active" href="{{ url_for('main.credit_purchases') }}">＋ &nbsp; Compras al crédito</a>
+    <a class="nav-link" href="#">▥ &nbsp; Reportes y pagos</a>
+    <div class="sidebar-bottom">
+      <a class="nav-link" href="{{ url_for('auth.logout') }}">↪ &nbsp; Cerrar sesión</a>
+    </div>
+  </aside>
+
+  <main class="dashboard">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">GESTIÓN FINANCIERA</p>
+        <h1>Registrar compra</h1>
+      </div>
+      <div class="user-chip">● &nbsp; {{ session.get('username') }}</div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <h3>Datos de la compra</h3>
+          <p>Selecciona al cliente y agrega los productos que desea comprar.</p>
+        </div>
+        <a class="primary-link" href="{{ url_for('main.credit_purchases') }}">← Volver</a>
+      </div>
+
+      <form id="purchaseForm" method="POST">
+        <input type="hidden" name="items" id="items">
+
+        <div style="margin-bottom:25px;">
+          <label><strong>Cliente</strong></label>
+          <select id="customer" name="customer_id" required
+                  style="width:100%;padding:12px;margin-top:8px;">
+            <option value="">Seleccionar cliente</option>
+            {% for customer in customers %}
+            <option value="{{ customer.id }}">
+              {{ customer.first_name }} {{ customer.last_name }} - {{ customer.document_number }}
+            </option>
+            {% endfor %}
+          </select>
+          {% if not customers %}
+          <p style="color:#c0392b;">No hay clientes activos con condiciones de crédito vigentes.</p>
+          {% endif %}
+        </div>
+
+        {% if session.get('role') == 'superadmin' %}
+        <div style="margin-bottom:25px;">
+          <label><strong>Tienda</strong></label>
+          <select id="store" name="store_id" required
+                  style="width:100%;padding:12px;margin-top:8px;">
+            <option value="">Seleccionar tienda</option>
+            {% for store in stores %}
+            <option value="{{ store.id }}">{{ store.business_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endif %}
+
+        <hr>
+
+        <h3>Productos de la compra</h3>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin:20px 0;">
+          <select id="product" style="flex:2;min-width:200px;padding:12px;">
+            <option value="">Seleccionar producto</option>
+            {% for product in products %}
+            <option value="{{ product.id }}" data-price="{{ product.credit_price }}">
+              {{ product.name }} - {{ product.brand or 'Sin marca' }}
+              (S/ {{ '%.2f'|format(product.credit_price|float) }})
+            </option>
+            {% endfor %}
+          </select>
+
+          <input id="quantity" type="number" min="0.001" step="0.001"
+                 value="1" style="width:110px;padding:12px;">
+
+          <button type="button" class="primary-link" onclick="addProduct()">
+            + Agregar
+          </button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio crédito</th>
+                <th>Subtotal</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="cart">
+              <tr>
+                <td colspan="5" style="text-align:center;">
+                  Agrega productos para comenzar.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="text-align:right;margin:25px 0;">
+          <h3>Total de la compra</h3>
+          <h2 id="total">S/ 0.00</h2>
+        </div>
+
+        <hr>
+
+        <h3>Condiciones de financiamiento</h3>
+
+        <div style="margin:20px 0;">
+          <label><strong>Modalidad de pago</strong></label>
+          <select id="credit_mode" name="credit_mode" onchange="changeMode()"
+                  style="width:100%;padding:12px;margin-top:8px;">
+            <option value="month_end">Pago a fin de mes</option>
+            <option value="installments">Pago en cuotas</option>
+          </select>
+        </div>
+
+        <div id="installment_fields" style="display:none;margin-bottom:20px;">
+          <label><strong>Número de cuotas</strong></label>
+          <input id="installment_count" name="installment_count"
+                 type="number" min="2" max="60" value="3"
+                 style="width:100%;padding:12px;margin-top:8px;">
+
+          <label style="display:block;margin-top:15px;">
+            <strong>Primera fecha de vencimiento</strong>
+          </label>
+          <input id="first_due_date" name="first_due_date" type="date"
+                 style="width:100%;padding:12px;margin-top:8px;">
+        </div>
+
+        <div style="margin:20px 0;">
+          <label><strong>Observaciones</strong></label>
+          <textarea id="notes" name="notes" rows="3"
+                    placeholder="Observaciones de la compra..."
+                    style="width:100%;padding:12px;margin-top:8px;"></textarea>
+        </div>
+
+        <button type="button" class="primary-link" onclick="submitPurchase()">
+          Registrar compra
+        </button>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script>
+let cart = [];
+
+function addProduct() {
+    const select = document.getElementById("product");
+    const option = select.options[select.selectedIndex];
+    const quantity = parseFloat(document.getElementById("quantity").value);
+
+    if (!select.value) {
+        alert("Selecciona un producto.");
+        return;
+    }
+
+    if (!quantity || quantity <= 0) {
+        alert("Ingresa una cantidad válida.");
+        return;
+    }
+
+    const id = select.value;
+    const price = parseFloat(option.dataset.price);
+    const existing = cart.find(item => item.id === id);
+
+    if (existing) {
+        existing.quantity += quantity;
+    } else {
+        cart.push({
+            id: id,
+            name: option.text.split(" - ")[0],
+            price: price,
+            quantity: quantity
+        });
+    }
+
+    select.value = "";
+    document.getElementById("quantity").value = 1;
+    renderCart();
+}
+
+function renderCart() {
+    const tbody = document.getElementById("cart");
+    tbody.innerHTML = "";
+    let total = 0;
+
+    cart.forEach((item, index) => {
+        const subtotal = item.price * item.quantity;
+        total += subtotal;
+
+        const row = document.createElement("tr");
+        row.innerHTML = `
+            <td>${item.name}</td>
+            <td>${item.quantity}</td>
+            <td>S/ ${item.price.toFixed(2)}</td>
+            <td>S/ ${subtotal.toFixed(2)}</td>
+            <td><button type="button" onclick="removeProduct(${index})">Eliminar</button></td>
+        `;
+        tbody.appendChild(row);
+    });
+
+    if (cart.length === 0) {
+        tbody.innerHTML = `
+            <tr><td colspan="5" style="text-align:center;">
+                Agrega productos para comenzar.
+            </td></tr>`;
+    }
+
+    document.getElementById("total").textContent = "S/ " + total.toFixed(2);
+}
+
+function removeProduct(index) {
+    cart.splice(index, 1);
+    renderCart();
+}
+
+function changeMode() {
+    const mode = document.getElementById("credit_mode").value;
+    document.getElementById("installment_fields").style.display =
+        mode === "installments" ? "block" : "none";
+}
+
+function submitPurchase() {
+    const customer = document.getElementById("customer").value;
+
+    if (!customer) {
+        alert("Selecciona un cliente.");
+        return;
+    }
+
+    if (cart.length === 0) {
+        alert("Agrega al menos un producto.");
+        return;
+    }
+
+    const mode = document.getElementById("credit_mode").value;
+
+    if (mode === "installments") {
+        const count = parseInt(document.getElementById("installment_count").value);
+        const date = document.getElementById("first_due_date").value;
+
+        if (!count || count < 2 || count > 60 || !date) {
+            alert("Revisa el número de cuotas y la fecha.");
+            return;
+        }
+    }
+
+    const store = document.getElementById("store");
+
+    if (store && !store.value) {
+        alert("Selecciona una tienda.");
+        return;
+    }
+
+    document.getElementById("items").value = JSON.stringify(cart);
+    document.getElementById("purchaseForm").submit();
+}
+</script>
+{% endblock %}
+

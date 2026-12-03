@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Tiendas | FINANZAPP{% endblock %}
+{% block content %}
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="sidebar-brand"><span class="brand-mark small">F</span> FINANZAPP</div>
+        <p class="nav-label">MENÚ PRINCIPAL</p>
+        <a class="nav-link" href="{{ url_for('main.dashboard') }}">▦ &nbsp; Resumen</a>
+        <a class="nav-link active" href="{{ url_for('main.stores') }}">▤ &nbsp; Tiendas</a>
+        <a class="nav-link" href="{{ url_for('main.customers') }}">♙ &nbsp; Clientes</a>
+        <a class="nav-link" href="{{ url_for('main.products') }}">▣ &nbsp; Productos</a>
+        <a class="nav-link" href="#">＋ &nbsp; Compras al crédito</a>
+        <a class="nav-link" href="#">▥ &nbsp; Reportes y pagos</a>
+        <div class="sidebar-bottom"><a class="nav-link" href="{{ url_for('auth.logout') }}">↪ &nbsp; Cerrar sesión</a></div>
+    </aside>
+    <main class="dashboard">
+        <header class="topbar">
+            <div><p class="eyebrow">ADMINISTRACIÓN</p><h1>Tiendas</h1></div>
+            <div class="user-chip">● &nbsp; {{ session.get('username') }}</div>
+        </header>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}
+        {% endwith %}
+        <section class="panel">
+            <div class="section-heading">
+                <div><h3>Establecimientos registrados</h3><p>Administra los negocios que utilizarán FINANZAPP.</p></div>
+                {% if session.get('role') == 'superadmin' %}<a class="primary-link" href="{{ url_for('main.store_new') }}">+ Registrar tienda</a>{% endif %}
+            </div>
+            {% if stores %}
+            <div class="table-wrap"><table class="data-table">
+                <thead><tr><th>Negocio</th><th>Tipo</th><th>RUC / documento</th><th>Contacto</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody>
+                {% for store in stores %}
+                <tr>
+                    <td><strong>{{ store.business_name }}</strong><small>{{ store.address or 'Sin dirección registrada' }}</small></td>
+                    <td>{{ store.business_type }}</td>
+                    <td>{{ store.tax_id or '—' }}</td>
+                    <td>{{ store.phone or store.email or '—' }}</td>
+                    <td><span class="status-pill {{ 'inactive' if store.status == 'inactive' else '' }}">{{ 'Activa' if store.status == 'active' else 'Inactiva' }}</span></td>
+                    <td class="actions">
+                    {% if session.get('role') == 'superadmin' %}
+                      <a href="{{ url_for('main.store_edit', store_id=store.id) }}">Editar</a>
+                      {% if store.status == 'active' %}
+                      <form class="inline-form" method="POST" action="{{ url_for('main.store_deactivate', store_id=store.id) }}" onsubmit="return confirm('¿Dar de baja esta tienda? Sus registros históricos se conservarán.');"><button class="text-button danger" type="submit">Dar de baja</button></form>
+                      {% endif %}
+                    {% else %}—{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table></div>
+            {% else %}
+            <div class="empty-state"><div class="empty-icon">▤</div><h3>Aún no hay tiendas registradas</h3><p>Registra el primer establecimiento para comenzar a utilizar la plataforma.</p>{% if session.get('role') == 'superadmin' %}<a class="primary-link" href="{{ url_for('main.store_new') }}">Registrar primera tienda</a>{% endif %}</div>
+            {% endif %}
+        </section>
+    </main>
+</div>
+{% endblock %}

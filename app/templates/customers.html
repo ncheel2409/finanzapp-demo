@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Clientes | FINANZAPP{% endblock %}
+{% block content %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><span class="brand-mark small">F</span> FINANZAPP</div>
+    <p class="nav-label">MENÚ PRINCIPAL</p>
+    <a class="nav-link" href="{{ url_for('main.dashboard') }}">▦ &nbsp; Resumen</a>
+    <a class="nav-link" href="{{ url_for('main.stores') }}">▤ &nbsp; Tiendas</a>
+    <a class="nav-link active" href="{{ url_for('main.customers') }}">♙ &nbsp; Clientes</a>
+    <a class="nav-link" href="{{ url_for('main.products') }}">▣ &nbsp; Productos</a>
+    <a class="nav-link" href="{{ url_for('main.credit_purchases') }}">＋ &nbsp; Compras al crédito</a>
+    <a class="nav-link" href="#">▥ &nbsp; Reportes y pagos</a>
+    <div class="sidebar-bottom"><a class="nav-link" href="{{ url_for('auth.logout') }}">↪ &nbsp; Cerrar sesión</a></div>
+  </aside>
+  <main class="dashboard">
+    <header class="topbar"><div><p class="eyebrow">ADMINISTRACIÓN</p><h1>Clientes</h1></div><div class="user-chip">● &nbsp; {{ session.get('username') }}</div></header>
+    {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+    <section class="panel">
+      <div class="section-heading"><div><h3>Clientes registrados</h3><p>Consulta los clientes y las condiciones de crédito pactadas.</p></div><a class="primary-link" href="{{ url_for('main.customer_new') }}">+ Registrar cliente</a></div>
+      {% if customers %}
+      <div class="table-wrap"><table class="data-table"><thead><tr><th>Cliente</th><th>Documento</th><th>Tienda</th><th>Límite de crédito</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+      {% for customer in customers %}<tr>
+        <td><strong>{{ customer.first_name }} {{ customer.last_name }}</strong><small>{{ customer.phone or customer.email or 'Sin contacto' }}</small></td>
+        <td>{{ customer.document_type }} {{ customer.document_number }}</td><td>{{ customer.store.business_name }}</td>
+        <td>{% if customer.credit_agreement %}{{ customer.credit_agreement.currency }} {{ '%.2f'|format(customer.credit_agreement.credit_limit) }}{% else %}—{% endif %}</td>
+        <td><span class="status-pill {{ 'inactive' if customer.status == 'inactive' else '' }}">{{ 'Activo' if customer.status == 'active' else 'Inactivo' }}</span></td>
+        <td>{% if customer.status == 'active' %}<form class="inline-form" method="POST" action="{{ url_for('main.customer_deactivate', customer_id=customer.id) }}" onsubmit="return confirm('¿Dar de baja a este cliente? Se conservará su historial.');"><button class="text-button danger" type="submit">Dar de baja</button></form>{% else %}—{% endif %}</td>
+      </tr>{% endfor %}</tbody></table></div>
+      {% else %}<div class="empty-state"><div class="empty-icon">♙</div><h3>Aún no hay clientes registrados</h3><p>Registra un cliente y configura sus condiciones de crédito para comenzar.</p><a class="primary-link" href="{{ url_for('main.customer_new') }}">Registrar primer cliente</a></div>{% endif %}
+    </section>
+  </main>
+</div>
+{% endblock %}

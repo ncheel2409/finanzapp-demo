@@ -1,0 +1,107 @@
+
+{% extends "base.html" %}
+{% block title %}Compras al crédito | FINANZAPP{% endblock %}
+{% block content %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><span class="brand-mark small">F</span> FINANZAPP</div>
+    <p class="nav-label">MENÚ PRINCIPAL</p>
+    <a class="nav-link" href="{{ url_for('main.dashboard') }}">▦ &nbsp; Resumen</a>
+    <a class="nav-link" href="{{ url_for('main.stores') }}">▤ &nbsp; Tiendas</a>
+    <a class="nav-link" href="{{ url_for('main.customers') }}">♙ &nbsp; Clientes</a>
+    <a class="nav-link" href="{{ url_for('main.products') }}">▣ &nbsp; Productos</a>
+    <a class="nav-link active" href="{{ url_for('main.credit_purchases') }}">＋ &nbsp; Compras al crédito</a>
+    <a class="nav-link" href="{{ url_for('main.reports') }}">▥ &nbsp; Reportes y pagos</a>
+    <div class="sidebar-bottom">
+      <a class="nav-link" href="{{ url_for('auth.logout') }}">↪ &nbsp; Cerrar sesión</a>
+    </div>
+  </aside>
+
+  <main class="dashboard">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">GESTIÓN FINANCIERA</p>
+        <h1>Compras al crédito</h1>
+      </div>
+      <div class="user-chip">● &nbsp; {{ session.get('username') }}</div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <h3>Compras registradas</h3>
+          <p>Administra las compras financiadas y consulta sus estados.</p>
+        </div>
+        <a class="primary-link" href="{{ url_for('main.credit_purchase_new') }}">+ Registrar compra</a>
+    </div>
+
+      {% if purchases %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>N.º</th>
+              <th>Fecha</th>
+              <th>Modalidad</th>
+              <th>Monto financiado</th>
+              <th>Cuotas</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for purchase in purchases %}
+            <tr>
+                <td>
+  <a href="{{ url_for('main.credit_purchase_detail', purchase_id=purchase.id) }}"
+     style="font-weight:bold;color:#2563eb;text-decoration:none;">
+    #{{ purchase.id }} · Ver detalle
+  </a>
+</td>
+                <td>{{ purchase.purchase_date.strftime('%d/%m/%Y') }}</td>
+              <td>
+                {% if purchase.credit_mode == 'month_end' %}
+                  Fin de mes
+                {% else %}
+                  Cuotas
+                {% endif %}
+              </td>
+              <td>{{ purchase.currency }} {{ '%.2f'|format(purchase.financed_amount|float) }}</td>
+              <td>{{ purchase.installment_count }}</td>
+              <td>
+                <span class="status-pill">
+    {% if purchase.status == 'pending' %}
+        Pendiente
+    {% elif purchase.status == 'paid' %}
+        Pagado
+    {% elif purchase.status == 'overdue' %}
+        Vencido
+    {% elif purchase.status == 'cancelled' %}
+        Anulado
+    {% else %}
+        {{ purchase.status }}
+    {% endif %}
+</span>
+            </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">＋</div>
+        <h3>Aún no hay compras al crédito registradas</h3>
+        <p>Cuando registres una compra financiada, aparecerá aquí junto con sus condiciones de pago.</p>
+        <a class="primary-link" href="{{ url_for('main.credit_purchase_new') }}">Registrar primera compra</a>
+      </div>
+      {% endif %}
+    </section>
+  </main>
+</div>
+{% endblock %}
